@@ -1,6 +1,6 @@
 # C-130H Weight & Balance (Form F)
 
-A weight & balance app for the C-130H: page 1 collects the load (aircraft, crew and equipment, fuel in each of the 8 tanks, passengers, pallets 1–6, other cargo, air drop); page 2 shows the **Form F** (items 1–25, fuel table, limitations, allowable load), the **CG envelope** with the take-off, landing and zero-fuel points, the **fuel balance** (unbalance limits, primary or secondary fuel management, landing rate of sink), the **compartment loads**, and go / no-go checks. Cargo weights can be entered in kg or lb. Day / night / auto theme; offline; printable.
+A weight & balance app for the C-130H: page 1 collects the load (aircraft, crew and equipment, fuel in each of the 8 tanks, passengers, pallets 1–6, other cargo, air drop); page 2 shows the official **DD Form 365-4 (Form F – Transport)** filled in (download as PDF or print), the **CG envelope** with the take-off, landing and zero-fuel points, the **fuel balance** (unbalance limits, primary or secondary fuel management, landing rate of sink), the **compartment loads**, and go / no-go checks. Cargo weights can be entered in kg or lb. Day / night / auto theme; offline; printable.
 
 > **Planning aid only.** Not an approved technical order. Cross-check against the manuals and the aircraft's weight & balance records before flight.
 
@@ -27,10 +27,15 @@ python tools/extract_cg_envelope.py --pdf "<path>/CSTO XX1C-130H-1 change 7.pdf"
 python tools/build_data.py
 ```
 
+## DD Form 365-4
+
+`tools/build_formf.py --pdf <fillable DD 365-4>` makes `formf/formf.js`: the blank Transport side (sample entries and form fields removed), its field layout, and the template the app completes with one appended content stream (`formf-fill.js`). The same placements draw the form on screen and in the PDF. On Android the app saves the PDF through the system "save as" dialog and prints through the Android print service.
+
 ## Build and publish
 
 ```
-node test/weight.test.js            # engine checks (workbook example, envelope, limits)
+node test/weight.test.js            # engine checks (workbook example, envelope, limits, fuel)
+node test/formf.test.js             # DD 365-4 placements and PDF structure
 python tools/build_single.py        # dist/C130-Weight.html, one offline file
 node tools/build_pages.mjs          # docs/: passphrase-locked site for GitHub Pages
 python android/build_apk.py         # dist/C130-Weight.apk (Android 7.0+)

@@ -18,7 +18,7 @@
   function defaults() {
     const d = D.defaults, ex = D.workbookExample.inputs;
     return {
-      date: new Date().toISOString().slice(0, 10), mission: "", from: "", to: "", home: "", by: "",
+      date: new Date().toISOString().slice(0, 10), mission: "", from: "", to: "", home: "", by: "", pilot: "", remarks: "", crewCount: "",
       tail: D.fleet[0].tail, ebh: "No",
       crewW: d.crew.weight, crewM: d.crew.moment, bagW: d.crewBaggage.weight, bagArm: d.crewBaggage.arm,
       stewW: d.steward.weight, stewM: d.steward.moment, emerW: d.emergency.weight, emerArm: d.emergency.arm,
@@ -65,7 +65,8 @@
   function buildForm() {
     const t = tailRec();
     let h = `<div class="unitbar"><span>Cargo &amp; passenger weights in</span><div class="seg"><button type="button" data-unit="kg" class="${unit === "kg" ? "on" : ""}">kg</button><button type="button" data-unit="lb" class="${unit === "lb" ? "on" : ""}">lb</button></div></div>`;
-    h += group("Mission", row("date", "Date", "date") + row("mission", "Mission", "text") + row("from", "From", "text") + row("to", "To", "text") + row("home", "Home station", "text") + row("by", "Computed by", "text"));
+    h += group("Mission", row("date", "Date", "date") + row("mission", "Mission", "text") + row("from", "From", "text") + row("to", "To", "text") + row("home", "Home station", "text") + row("pilot", "Pilot", "text") + row("by", "Computed by", "text") +
+      `<label class="field wide"><span class="flabel">Remarks (Form F)</span><span class="fctl"><textarea data-k="remarks" data-kind="text" rows="3">${esc(st.remarks)}</textarea></span></label>`);
     h += group("Aircraft",
       select("tail", "Tail number", fleet.map((f) => f.tail)) +
       `<label class="field"><span class="flabel">Basic weight (item 1)</span><span class="fctl"><input data-fleet="basicWeight" type="number" inputmode="decimal" step="any" value="${t.basicWeight ?? ""}" placeholder="enter"><span class="unit">lb</span></span></label>` +
@@ -73,7 +74,7 @@
       select("ebh", "Aircraft at 38,000 equivalent baseline hours", ["No", "Yes"]),
       "Basic weight and moment are saved per tail on this device. Only Z21012 came from your workbook; enter the others from each aircraft's weight &amp; balance record.");
     h += group("Crew and equipment (Form F items 3–7, pounds)",
-      row("crewW", "Crew weight (item 3)", "num", "lb") + row("crewM", "Crew moment / 1000", "num", "") +
+      row("crewCount", "Number of crew (item 3)", "num", "") + row("crewW", "Crew weight (item 3)", "num", "lb") + row("crewM", "Crew moment / 1000", "num", "") +
       row("bagW", "Crew baggage weight (item 4)", "num", "lb") + row("bagArm", "Crew baggage arm", "num", "in") +
       row("stewW", "Steward equipment weight (item 5)", "num", "lb") + row("stewM", "Steward equipment moment / 1000", "num", "") +
       row("emerW", "Emergency equipment weight (item 6)", "num", "lb") + row("emerArm", "Emergency equipment arm", "num", "in") +
@@ -110,7 +111,7 @@
     const el = ev.target, v = el.value, num = v === "" ? 0 : +v;
     if (el.dataset.k) {
       const k = el.dataset.k, kind = el.dataset.kind;
-      st[k] = el.tagName === "SELECT" || kind === "text" || kind === "date" ? v : kind === "cw" ? fromShow(num) : num;
+      st[k] = el.tagName === "SELECT" || el.tagName === "TEXTAREA" || kind === "text" || kind === "date" ? v : kind === "cw" ? fromShow(num) : num;
       if (k === "tail" || k === "foam") { persist(); buildForm(); return; }
     } else if (el.dataset.fleet) {
       tailRec()[el.dataset.fleet] = v === "" ? null : num;
@@ -174,49 +175,12 @@
     r.cargo.forEach((c) => pay.push(line("", `${esc(c.name)} @ ${c.arm}`, w(c.weight), m(c.moment))));
     if (!pay.length) pay.push(line("", "—", "", ""));
 
-    document.getElementById("formf").innerHTML = `
-      <div class="title">WEIGHT AND BALANCE CLEARANCE · FORM F</div>
-      <table class="ff-head"><tr>
-        <td><span>DATE</span>${esc(st.date)}</td><td><span>AIRCRAFT TYPE</span>C-130H</td><td><span>FROM</span>${esc(st.from)}</td><td><span>HOME STATION</span>${esc(st.home)}</td></tr><tr>
-        <td><span>MISSION</span>${esc(st.mission)}</td><td><span>SERIAL NO.</span>${esc(t.tail)} (${esc(t.serial)})</td><td><span>TO</span>${esc(st.to)}</td><td><span>COMPUTED BY</span>${esc(st.by)}</td></tr></table>
-      <div class="ff-cols">
-        <div>
-          <table class="ff"><thead><tr><th>Fuel</th><th colspan="2">Take-off</th><th colspan="2">Landing</th></tr><tr><th>Tanks</th><th>Weight</th><th>Mom/1000</th><th>Weight</th><th>Mom/1000</th></tr></thead><tbody>
-            ${TANKS.map(([k, n]) => tank(k, n.split(" (")[0])).join("")}
-            <tr class="tot"><td>Totals</td><td class="n">${w(r.fuelTakeoff.weight)}</td><td class="n">${m(r.fuelTakeoff.moment)}</td><td class="n">${w(r.fuelLanding.weight)}</td><td class="n">${m(r.fuelLanding.moment)}</td></tr></tbody></table>
-          <table class="ff"><thead><tr><th>Limitations</th><th>Take-off</th><th>Landing</th><th>Zero fuel</th></tr></thead><tbody>
-            <tr><td>Allowable gross weight</td><td class="n">${w(r.limits.takeoff)}</td><td class="n">${w(r.limits.landing)}</td><td class="n">${st.ebh === "Yes" ? w(D.grossWeight.ebh38k.zeroFuelMax) : "—"}</td></tr>
-            <tr><td>Total aircraft wt / operating + fuel</td><td class="n">${w(r.totalAircraft.weight)}</td><td class="n">${w(r.operating.weight + r.fuelLanding.weight)}</td><td class="n">${st.ebh === "Yes" ? w(r.operating.weight) : "—"}</td></tr>
-            <tr class="tot"><td>Allowable load</td><td class="n">${w(r.allowable.takeoff)}</td><td class="n">${w(r.allowable.landing)}</td><td class="n">${r.allowable.zeroFuel === null ? "—" : w(r.allowable.zeroFuel)}</td></tr>
-            <tr><td>CG limits (Fig 5-9)</td><td class="n">${lim(r.takeoff)}</td><td class="n">${lim(r.landing)}</td><td class="n">${lim(r.zeroFuel)}</td></tr>
-            <tr class="tot"><td>Limiting allowable load</td><td class="n" colspan="3">${w(r.allowable.limiting)} lb</td></tr></tbody></table>
-        </div>
-        <div>
-          <table class="ff"><thead><tr><th>Ref</th><th>Item</th><th>Weight</th><th>Mom/1000</th></tr></thead><tbody>
-            ${line("1", "Basic weight", w(it("1").weight), m(it("1").moment))}
-            ${line("3", "Crew", w(it("3").weight), m(it("3").moment))}
-            ${line("4", "Crew baggage", w(it("4").weight), m(it("4").moment))}
-            ${line("5", "Steward equipment", w(it("5").weight), m(it("5").moment))}
-            ${line("6", "Emergency equipment", w(it("6").weight), m(it("6").moment))}
-            ${line("7", "Extra equipment", w(it("7").weight), m(it("7").moment))}
-            ${line("9", "Operating weight", w(r.operating.weight), m(r.operating.moment), "tot")}
-            ${line("10", "Take-off fuel", w(r.fuelTakeoff.weight), m(r.fuelTakeoff.moment))}
-            ${line("12", "Total aircraft weight", w(r.totalAircraft.weight), m(r.totalAircraft.moment), "tot")}
-            <tr class="sub"><td class="ref">13</td><td colspan="3">Distribution of allowable load</td></tr>
-            ${pay.join("")}
-            ${line("15", "Total payload", w(r.payload.weight), m(r.payload.moment), "tot")}
-            ${line("16", "Take-off condition", w(r.takeoff.weight), m(r.takeoff.moment), "tot")}
-            ${line("17", "Take-off CG — arm / % MAC", arm1(r.takeoff), pct(r.takeoff), "cg " + (r.takeoff.cgOk === false ? "bad" : ""))}
-            ${line("21", "Zero fuel weight", w(r.zeroFuel.weight), m(r.zeroFuel.moment))}
-            ${line("", "Zero fuel CG — arm / % MAC", arm1(r.zeroFuel), pct(r.zeroFuel), "cg " + (r.zeroFuel.cgOk === false ? "bad" : ""))}
-            ${line("22", "Less air drop load", r.airdrop.weight ? "−" + w(r.airdrop.weight) : "", r.airdrop.weight ? "−" + m((r.airdrop.weight * r.airdrop.arm) / 1000) : "")}
-            ${line("23", "Estimated landing fuel", w(r.fuelLanding.weight), m(r.fuelLanding.moment))}
-            ${line("24", "Estimated landing condition", w(r.landing.weight), m(r.landing.moment), "tot")}
-            ${line("25", "Landing CG — arm / % MAC", arm1(r.landing), pct(r.landing), "cg " + (r.landing.cgOk === false ? "bad" : ""))}
-          </tbody></table>
-        </div>
-      </div>
-      <div class="foot">C-130H · Form F · %MAC = (arm − ${D.mac.lemac}) ÷ ${D.mac.length}</div>`;
+    lastFormF = formFValues(r, t);
+    document.getElementById("formf").innerHTML =
+      `<div class="formf-tools"><span class="formf-title">DD Form 365-4 · Weight and Balance Clearance Form F – Transport</span>` +
+      `<button type="button" class="primary small" id="btn-pdf">Download PDF</button><button type="button" class="ghost small" id="btn-print2">Print</button></div>` +
+      `<div class="formf-scroll">${FormFill.svg(FormFill.build(lastFormF))}</div>` +
+      `<p class="hint">Weights in pounds, moments in inch-pounds / 1000 (rounded to whole numbers in the boxes). Lines 19 and 20 repeat 16 and 17 (no corrections). Remarks: fuel by tank and fuel management are added before your own remarks. Sign the form after printing.</p>`;
 
     document.getElementById("cgchart").innerHTML = `<h2>CG envelope · Figure 5-9 Center of Gravity Limitations</h2>${cgSvg(r)}<p class="hint">Solid: recommended area. Dashed: limits with fuel in the external tanks${r.fuelTakeoff.per[3].weight > 0 ? " (applied to take-off)" : ""}. Digitized from CSTO XX1C-130H-1 Figure 5-9.</p>`;
 
@@ -235,6 +199,70 @@
     document.getElementById("checks").innerHTML = "<h2>Go / no-go checks</h2>" + r.checks.map((c) =>
       `<div class="chk ${c.ok === null ? "na" : c.ok ? "go" : "nogo"}"><span class="st">${c.ok === null ? "CHECK" : c.ok ? "GO" : "NO-GO"}</span><span>${esc(c.name)}${c.detail ? `<small>${esc(c.detail)}</small>` : ""}</span></div>`).join("");
   }
+
+  // ---------- DD Form 365-4 values ----------
+  let lastFormF = null;
+  function formFValues(r, t) {
+    const w = (x) => fmt(x), cg = (c) => (c && c.weight ? `${c.mac.toFixed(1)} % MAC (${c.arm.toFixed(1)})` : "");
+    const lims = (c) => (c && c.limits ? [c.limits.fwd.toFixed(1), c.limits.aft.toFixed(1)] : null);
+    const ebh = st.ebh === "Yes", fmT = r.fuelMgmt.takeoff, fmL = r.fuelMgmt.landing;
+    const tanks = (fm) => `1/2/3/4 ${[fm.tanks.t1, fm.tanks.t2, fm.tanks.t3, fm.tanks.t4].map(Math.round).join("/")}` +
+      (fm.tanks.auxL || fm.tanks.auxR ? ` AUX ${Math.round(fm.tanks.auxL)}/${Math.round(fm.tanks.auxR)}` : "") +
+      (fm.tanks.extL || fm.tanks.extR ? ` EXT ${Math.round(fm.tanks.extL)}/${Math.round(fm.tanks.extR)}` : "");
+    const auto = [
+      `TAIL ${t.tail}${ebh ? " (38,000 EBH LIMITS)" : ""}. FOAM ${st.foam === "Yes" ? "YES" : "NO"}.`,
+      `TO FUEL ${tanks(fmT)} - ${fmT.primary ? "PRIMARY" : "SECONDARY"} FUEL MGMT.`,
+      `LDG FUEL ${tanks(fmL)} - ${fmL.primary ? "PRIMARY" : "SECONDARY"} FUEL MGMT. MAX SINK ${fmL.landing ? fmL.landing.maxSink : ""} FPM.`,
+    ];
+    const payload = [];
+    if (r.pax.weight) payload.push({ paxNo: st.paxCount, paxWt: w(r.pax.weight), paxArm: st.paxArm, weight: r.pax.weight, moment: r.pax.moment });
+    r.pallets.forEach((p) => { if (p.weight) payload.push({ cargo: `PALLET ${p.pos}`, cargoWt: w(p.weight), cargoArm: p.arm, weight: p.weight, moment: p.moment }); });
+    r.cargo.forEach((c) => payload.push({ cargo: c.name, cargoWt: w(c.weight), cargoArm: c.arm, weight: c.weight, moment: c.moment }));
+    const items = r.items.filter((i) => i.weight).map((i) => ({ ref: i.ref, weight: i.weight, moment: i.moment }));
+    items.push({ ref: "9", weight: r.operating.weight, moment: r.operating.moment },
+      { ref: "10", weight: r.fuelTakeoff.weight, moment: r.fuelTakeoff.moment },
+      { ref: "12", weight: r.totalAircraft.weight, moment: r.totalAircraft.moment });
+    const dens = D.fuel.densityLbPerGal;
+    return {
+      date: (st.date || "").replace(/-/g, ""), acftType: "C-130H", from: st.from, to: st.to, homeStation: st.home,
+      mission: st.mission, serial: t.serial ? `${t.serial} (${t.tail})` : t.tail, pilot: st.pilot,
+      remarks: auto.join("\n") + (st.remarks ? "\n" + st.remarks : ""),
+      items, crewNo: st.crewCount ? String(st.crewCount) : "", fuelGal: r.fuelTakeoff.weight && dens ? fmt(r.fuelTakeoff.weight / dens) : "",
+      payload, payloadW: r.payload.weight, payloadM: r.payload.moment,
+      toc: { w: r.takeoff.weight, m: r.takeoff.moment, cg: cg(r.takeoff) },
+      zf: { w: r.zeroFuel.weight, m: r.zeroFuel.moment, wText: w(r.zeroFuel.weight), mText: fmt(r.zeroFuel.moment), cg: r.zeroFuel.weight ? r.zeroFuel.mac.toFixed(1) + " %" : "" },
+      airdrop: { w: r.airdrop.weight, m: (r.airdrop.weight * r.airdrop.arm) / 1000 },
+      ldgFuel: { w: r.fuelLanding.weight, m: r.fuelLanding.moment }, ldg: { w: r.landing.weight, m: r.landing.moment, cg: cg(r.landing) },
+      lim: {
+        grossTO: w(r.limits.takeoff), grossLDG: w(r.limits.landing), grossZF: ebh ? w(D.grossWeight.ebh38k.zeroFuelMax) : "-",
+        totalTO: w(r.totalAircraft.weight), opFuelLDG: w(r.operating.weight + r.fuelLanding.weight), opZF: ebh ? w(r.operating.weight) : "-",
+        loadTO: w(r.allowable.takeoff), loadLDG: w(r.allowable.landing), loadZF: r.allowable.zeroFuel === null ? "-" : w(r.allowable.zeroFuel),
+      },
+      cgLim: { to: lims(r.takeoff), ldg: lims(r.landing), zf: lims(r.zeroFuel) },
+      computedBy: st.by,
+    };
+  }
+  function saveFormFPdf() {
+    if (!lastFormF) render();
+    const bytes = FormFill.pdf(FormFill.build(lastFormF));
+    const name = `FormF_${tailRec().tail}_${(st.date || "").replace(/-/g, "")}.pdf`;
+    if (window.AndroidBridge && window.AndroidBridge.savePdf) {
+      let b = ""; for (let i = 0; i < bytes.length; i += 0x8000) b += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      window.AndroidBridge.savePdf(btoa(b), name);
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  function printFormF() {
+    if (window.AndroidBridge && window.AndroidBridge.print) window.AndroidBridge.print(`Form F ${tailRec().tail}`);
+    else window.print();
+  }
+  document.getElementById("formf").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    if (b.id === "btn-pdf") saveFormFPdf(); else if (b.id === "btn-print2") printFormF();
+  });
 
   // fuel balance panel: tanks laid out wing tip to wing tip, unbalance and fuel management per phase
   function fuelPanel(r) {
@@ -283,7 +311,7 @@
     window.scrollTo(0, 0);
   }
   document.querySelectorAll("[data-page],[data-goto]").forEach((b) => b.addEventListener("click", () => show(b.dataset.page || b.dataset.goto)));
-  document.getElementById("btn-print").addEventListener("click", () => window.print());
+  document.getElementById("btn-print").addEventListener("click", () => printFormF());
 
   const themeBtn = document.getElementById("btn-theme");
   const ICON = { auto: "◐", day: "☀", night: "☾" }, NAME = { auto: "Auto", day: "Day", night: "Night" };

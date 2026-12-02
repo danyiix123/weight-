@@ -276,3 +276,21 @@ button.ghost.small { padding: 6px 12px; font-size: 13px; margin: 4px 16px 8px; }
 .fbal .mg.pri { background: color-mix(in srgb, #2ea043 22%, transparent); }
 .fbal .mg.sec { background: color-mix(in srgb, #d29922 30%, transparent); }
 .ftab tr.rwing th, .ftab tr.rwing td { border-top: 2px solid var(--line, #8886); }
+
+/* DD Form 365-4 (official form, filled) */
+#page-card.active > #formf { grid-column: 1 / -1; }
+.formf-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.formf-tools .formf-title { flex: 1 1 260px; font-weight: 700; }
+.formf-tools button.small { margin: 0; padding: 8px 14px; font-size: 14px; }
+.formf-scroll { overflow-x: auto; background: #fff; border-radius: 6px; border: 1px solid var(--line); }
+.formf-svg { display: block; width: 100%; min-width: 720px; height: auto; background: #fff; }
+.field.wide { grid-column: 1 / -1; }
+.field textarea { width: 100%; font: inherit; font-size: 16px; padding: 8px; border-radius: 8px; border: 1px solid var(--field-line); background: var(--field); color: var(--ink); resize: vertical; }
+@media print {
+  @page { size: letter portrait; margin: 0; }
+  #page-card > *:not(#formf) { display: none !important; }
+  #formf { border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+  .formf-tools, #formf .hint { display: none !important; }
+  .formf-scroll { border: 0; overflow: visible; }
+  .formf-svg { width: 8.5in; height: 11in; min-width: 0; }
+}
