@@ -1,0 +1,13 @@
+# Data derived from export-controlled manuals (-1, -9) and weight.xlsx: generated locally, never committed.
+data/
+dist/
+*.xlsx
+*.xls
+*.pdf
+android/build/
+android/*.keystore
+android/keystore.properties
+*.apk
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16181c">
+<title>C-130H Weight &amp; Balance</title>
+<script>
+  // apply the saved day/night choice before first paint (no white flash at night)
+  try { var t = localStorage.getItem("weight.theme"); if (t === "day" || t === "night") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <img class="emblem" src="img/emblem-left.png" alt="21st Air Unit">
+  <div class="brand">C-130H WEIGHT</div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-page="inputs" role="tab">Inputs</button>
+    <button class="tab" data-page="card" role="tab">Form F</button>
+  </nav>
+  <button type="button" id="btn-theme" class="themebtn" aria-label="Theme"></button>
+  <img class="emblem" src="img/emblem-right.png" alt="Air Force">
+</header>
+
+<main id="page-inputs" class="page active">
+  <form id="input-form" autocomplete="off" novalidate></form>
+  <div class="actionbar">
+    <button type="button" id="btn-reset" class="ghost">Reset</button>
+    <button type="button" id="btn-compute" class="primary">Compute Form F</button>
+  </div>
+</main>
+
+<main id="page-card" class="page">
+  <div id="banners"></div>
+  <div class="card-tools">
+    <button type="button" class="ghost" data-goto="inputs">‹ Edit inputs</button>
+    <button type="button" class="ghost" id="btn-print">Print Form F</button>
+  </div>
+  <section id="formf" class="told formf" aria-label="Form F weight and balance clearance"></section>
+  <section id="cgchart" class="panel" aria-label="CG envelope"></section>
+  <section id="comps" class="panel" aria-label="Compartment loads"></section>
+  <section id="checks" class="checks" aria-label="Go / no-go checks"></section>
+  <p class="disclaimer">Planning aid only. CG limits: CSTO XX1C-130H-1 Figure 5-9; gross weights: Figure 5-16; compartments and pallets: CSTO XX1C-130A-9 Figures 2-5, 4A-14 and chapter 4B; LEMAC/MAC, arms and defaults from weight.xlsx. Cross-check against the manuals and the aircraft's weight &amp; balance records before flight.</p>
+</main>
+
+<script src="data/data.js"></script>
+<script src="weight.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
