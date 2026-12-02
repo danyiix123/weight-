@@ -261,3 +261,18 @@ button.ghost.small { padding: 6px 12px; font-size: 13px; margin: 4px 16px 8px; }
   #page-card.active { display: block !important; }
   #cgchart, #comps { margin-top: 10px; border: 1px solid #999; box-shadow: none; }
 }
+
+/* fuel balance panel */
+.fscroll { overflow-x: auto; }
+.fbal { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+.fbal th { font-weight: 600; padding: 4px 3px; text-align: center; white-space: nowrap; }
+.fbal td.tk { position: relative; height: 44px; min-width: 52px; border: 1px solid var(--line, #8884); text-align: center; vertical-align: middle; }
+.fbal td.tk .lvl { position: absolute; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, #2f8cff 28%, transparent); }
+.fbal td.tk b { position: relative; }
+.fbal td.tk.over { outline: 2px solid #d33; outline-offset: -2px; }
+.fbal tr.sum td { padding: 3px 4px; font-size: 12px; }
+.fbal td.tk:nth-child(5) { border-right: 2px solid currentColor; }
+.fbal .mg { font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+.fbal .mg.pri { background: color-mix(in srgb, #2ea043 22%, transparent); }
+.fbal .mg.sec { background: color-mix(in srgb, #d29922 30%, transparent); }
+.ftab tr.rwing th, .ftab tr.rwing td { border-top: 2px solid var(--line, #8886); }

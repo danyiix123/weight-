@@ -71,5 +71,45 @@ const ramp = heavyRamp.checks.find((c) => c.name === "Pallet position 6 limit");
 if (!ramp || ramp.ok) { fail++; console.log("FAIL 5,000 lb ramp pallet should exceed the 4,664 lb ramp limit"); } else console.log("ok   ramp pallet over 4,664 lb flagged");
 const compM = heavyRamp.compartments.find((c) => c.id === "M");
 near("ramp pallet split into L and M (half each)", compM.load, 2500, 0.01);
+
+// 4. fuel balance / fuel management (CSTO XX1C-130H-1 Section 5; Examples 4-6 of "Using the charts")
+const { fuelManagement } = require("../weight.js");
+const FM = (tanks, o) => fuelManagement(tanks, D, { foam: true, phase: "takeoff", ...(o || {}) });
+const item = (fm, re) => fm.items.find((i) => re.test(i.name));
+const is = (name, got, want) => { const ok = got === want; if (!ok) fail++; console.log(`${ok ? "ok  " : "FAIL"} ${name}: ${got} (expected ${want})`); };
+const ex4 = FM({ t1: 7000, t4: 7000, t2: 6000, t3: 6000, auxL: 5000, auxR: 5000 });
+is("Example 4 is secondary fuel management", ex4.primary, false);
+near("Example 4 inboard entry (manual: 12,000)", ex4.entryInboard, 12000, 0);
+const ex5 = FM({ t1: 8000, t4: 8000, auxL: 4000, auxR: 4000, extL: 4000, extR: 4000 });
+is("Example 5 is secondary", ex5.primary, false);
+near("Example 5 inboard entry (manual: 0)", ex5.entryInboard, 0, 0);
+const ex6 = FM({ t2: 7500, t3: 7500, auxL: 4000, auxR: 4000, extL: 4000, extR: 4000 });
+near("Example 6 inboard entry (manual: 0)", ex6.entryInboard, 0, 0);
+const C = D.fuel.capacity.foam;
+const full = FM({ t1: C.outboard, t4: C.outboard, t2: C.inboard, t3: C.inboard, auxL: C.auxiliary, auxR: C.auxiliary, extL: C.external, extR: C.external });
+is("full tanks (foam) are primary", full.primary, true);
+is("full tanks within capacity", item(full, /capacity/).ok, true);
+is("primary mains-only 7,000/6,300", FM({ t1: 7000, t4: 7000, t2: 6300, t3: 6300 }).primary, true);
+is("outboard only 300 lb above inboard -> secondary", FM({ t1: 7000, t4: 7000, t2: 6700, t3: 6700 }).primary, false);
+is("pair No.1/No.4 1,100 lb apart -> NO-GO", item(FM({ t1: 8000, t4: 6900, t2: 7000, t3: 6000 }), /pairs/).ok, false);
+is("one aux full, other empty, rest symmetrical -> wing OK", item(FM({ t1: 8310, t4: 8310, t2: 7657, t3: 7657, auxL: 5814 }), /wing/).ok, true);
+is("aux exception but rest unbalanced to the same side -> NO-GO", item(FM({ t1: 8310, t4: 7710, t2: 7657, t3: 7657, auxL: 5814 }), /wing/).ok, false);
+is("wing 1,400 lb without aux -> OK", item(FM({ t1: 8000, t4: 7300, t2: 7300, t3: 6600 }), /wing/).ok, true);
+is("over capacity flagged", item(FM({ t1: 9000, t4: 9000, t2: 8000, t3: 8000 }), /capacity/).ok, false);
+is("without foam the same load fits", item(FM({ t1: 8700, t4: 8700, t2: 8000, t3: 8000 }, { foam: false }), /capacity/).ok, true);
+const ld = (t, gw) => FM(t, { phase: "landing", grossWeight: gw }).landing.maxSink;
+is("landing 125k, No.1/4 6,000, mains 22,600 (foam) -> 540 fpm", ld({ t1: 6000, t4: 6000, t2: 5300, t3: 5300 }, 125000), 540);
+is("landing No.1 6,500 (> 6,200 with foam) -> 300 fpm", ld({ t1: 6500, t4: 6500, t2: 5800, t3: 5800 }, 125000), 300);
+is("landing 135k -> 300 fpm", ld({ t1: 3000, t4: 3000, t2: 2300, t3: 2300 }, 135000), 300);
+is("38,000 EBH: secondary is NO-GO", item(FM({ t1: 7000, t4: 7000, t2: 7000, t3: 7000 }, { ebh38k: true }), /fuel management/).ok, false);
+const { distributePrimary } = require("../weight.js");
+for (const [tot, foam] of [[46000, true], [20000, true], [32000, false], [12000, true], [1200, true], [61364, true], [64654, false]]) {
+  const t = distributePrimary(tot, D, foam), f = FM(t, { foam });
+  const s = Object.values(t).reduce((a, b) => a + b, 0);
+  const ok = f.primary && f.items.every((i) => i.ok !== false) && Math.abs(s - tot) <= 4;
+  if (!ok) fail++;
+  console.log(`${ok ? "ok  " : "FAIL"} fill ${tot} lb (${foam ? "foam" : "no foam"}) -> primary, within limits: ${JSON.stringify(t)}`);
+}
+
 console.log(fail ? `\n${fail} FAILED` : "\nall passed");
 process.exit(fail ? 1 : 0);
