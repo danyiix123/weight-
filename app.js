@@ -72,14 +72,14 @@
       row("extraW", "Extra equipment weight (item 7)", "num", "lb") + row("extraArm", "Extra equipment arm", "num", "in"));
     h += `<fieldset class="group"><legend>Fuel (pounds)</legend><table class="ftab"><thead><tr><th>Tank</th><th>Take-off</th><th>Landing</th><th>Arm</th></tr></thead><tbody>` +
       TANKS.map(([k, n]) => `<tr><th>${n}</th><td><input data-fuel="fuelTO.${k}" type="number" inputmode="decimal" step="any" value="${st.fuelTO[k] ?? 0}"></td><td><input data-fuel="fuelLD.${k}" type="number" inputmode="decimal" step="any" value="${st.fuelLD[k] ?? 0}"></td><td><input data-fuel="fuelArm.${k}" type="number" inputmode="decimal" step="any" value="${st.fuelArm[k] ?? ""}"></td></tr>`).join("") +
-      `</tbody></table><p class="hint">Fuel arm 552 for every tank as in your workbook (the -5 fuel moment tables were not supplied). Fuel in the external tanks selects the external-fuel CG limits of Figure 5-9.</p></fieldset>`;
-    h += group("Passengers", row("paxCount", "Number of passengers", "num", "") + row("paxEach", "Weight per passenger", "cw", "") + row("paxArm", "Passenger arm", "num", "in"), "Workbook values: 250 lb per passenger at arm 420.");
+      `</tbody></table><p class="hint">Fuel arms as in your workbook (the -5 fuel moment tables were not supplied). Fuel in the external tanks selects the external-fuel CG limits of Figure 5-9.</p></fieldset>`;
+    h += group("Passengers", row("paxCount", "Number of passengers", "num", "") + row("paxEach", "Weight per passenger", "cw", "") + row("paxArm", "Passenger arm", "num", "in"), `Workbook values: ${D.defaults.paxWeight} lb per passenger at arm ${D.defaults.paxArm}.`);
     h += `<fieldset class="group"><legend>Pallets (HCU-6/E, weight as built up)</legend><table class="ftab"><thead><tr><th>Position</th><th>Weight (${unit})</th><th>Arm</th><th>Limit</th></tr></thead><tbody>` +
       st.pallets.map((p, i) => { const L = D.pallets.positions[i]; return `<tr><th>${i + 1}${L.ramp ? " (ramp)" : ""}</th><td><input data-pal="${i}.w" type="number" inputmode="decimal" step="any" value="${fmtIn(toShow(p.w || 0))}"></td><td><input data-pal="${i}.arm" type="number" inputmode="decimal" step="any" value="${p.arm}"></td><td class="lim">${L.maxCargo ? fmt(L.maxCargo) + " lb cargo" : fmt(L.maxTotal) + " lb total"}</td></tr>`; }).join("") +
-      `</tbody></table><div class="grid">${row("nets", "Nets weight per pallet (for the position 1–4 cargo check)", "num", "lb")}</div><p class="hint">-9 chapter 4B: positions 1–4 up to 10,000 lb of cargo; position 5 8,500 lb including pallet and nets; position 6 (ramp) 4,664 lb total. Empty pallet 290 lb. Pallet arms from your workbook.</p></fieldset>`;
+      `</tbody></table><div class="grid">${row("nets", "Nets weight per pallet (for the position 1–4 cargo check)", "num", "lb")}</div><p class="hint">Limits per position from the -9 chapter 4B (shown in the table); empty pallet ${D.pallets.emptyPallet} lb. Pallet arms from your workbook.</p></fieldset>`;
     h += `<fieldset class="group"><legend>Other cargo</legend><table class="ftab"><thead><tr><th>Item</th><th>Weight (${unit})</th><th>Station (arm)</th><th></th></tr></thead><tbody>` +
       st.cargo.map((c, i) => `<tr><td><input data-cargo="${i}.name" type="text" value="${esc(c.name)}"></td><td><input data-cargo="${i}.w" type="number" inputmode="decimal" step="any" value="${fmtIn(toShow(c.w || 0))}"></td><td><input data-cargo="${i}.arm" type="number" inputmode="decimal" step="any" value="${c.arm ?? ""}"></td><td><button type="button" class="ghost small" data-del="${i}">✕</button></td></tr>`).join("") +
-      `</tbody></table><button type="button" class="ghost small" id="add-cargo">+ Add cargo item</button><p class="hint">Vehicles and loose cargo at their CG station. Cargo floor: FS 245 (compartment C) to FS 869 (end of M).</p></fieldset>`;
+      `</tbody></table><button type="button" class="ghost small" id="add-cargo">+ Add cargo item</button><p class="hint">Vehicles and loose cargo at their CG station, on the cargo floor (compartments C to M).</p></fieldset>`;
     h += group("Air drop (Form F item 22)", row("adW", "Air drop load", "cw", "") + row("adArm", "Air drop load arm", "num", "in"));
     form.innerHTML = h;
   }
@@ -197,7 +197,7 @@
 
     const banners = [];
     if (!t.basicWeight || !t.basicMoment) banners.push(["bad", `Basic weight / moment for ${t.tail} not entered: enter them on the Inputs page (Aircraft).`]);
-    if (r.takeoff.weight > D.grossWeight.takeoffMax && st.ebh !== "Yes") banners.push(["warn", "Take-off weight above 155,000 lb: overload operation, command approval required (Fig 5-16)."]);
+    if (r.takeoff.weight > D.grossWeight.takeoffMax && st.ebh !== "Yes") banners.push(["warn", `Take-off weight above ${D.grossWeight.takeoffMax.toLocaleString("en-US")} lb: overload operation, command approval required (Fig 5-16).`]);
     document.getElementById("banners").innerHTML = banners.map(([k, x]) => `<div class="banner ${k}">${esc(x)}</div>`).join("");
     document.getElementById("checks").innerHTML = "<h2>Go / no-go checks</h2>" + r.checks.map((c) =>
       `<div class="chk ${c.ok === null ? "na" : c.ok ? "go" : "nogo"}"><span class="st">${c.ok === null ? "CHECK" : c.ok ? "GO" : "NO-GO"}</span><span>${esc(c.name)}${c.detail ? `<small>${esc(c.detail)}</small>` : ""}</span></div>`).join("");

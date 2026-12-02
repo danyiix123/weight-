@@ -121,12 +121,12 @@
     const checks = [];
     const chk = (name, ok, detail) => checks.push({ name, ok, detail });
     chk(`Take-off weight ≤ ${toLimit.toLocaleString("en-US")} lb`, to.weight <= toLimit,
-      to.weight > toLimit && !ebh && to.weight <= G.takeoffOverload ? "overload operation (155,000–175,000 lb) requires command approval" : "");
+      to.weight > toLimit && !ebh && to.weight <= G.takeoffOverload ? `overload operation (up to ${G.takeoffOverload.toLocaleString("en-US")} lb) requires command approval` : "");
     chk(`Landing weight ≤ ${ldgLimit.toLocaleString("en-US")} lb`, ldg.weight <= ldgLimit,
-      ldg.weight > G.normalLanding && ldg.weight <= ldgLimit ? "above 130,000 lb: maximum rate of sink 300 fpm (Fig 5-16)" : "");
+      ldg.weight > G.normalLanding && ldg.weight <= ldgLimit ? `above ${G.normalLanding.toLocaleString("en-US")} lb: reduced maximum rate of sink (Fig 5-16)` : "");
     if (ebh) {
-      chk("Zero fuel weight ≤ 90,000 lb (38,000 EBH)", zfw.weight <= G.ebh38k.zeroFuelMax);
-      chk("Landing fuel ≥ 15,000 lb (38,000 EBH)", fLD.weight >= G.ebh38k.landingFuelMin);
+      chk(`Zero fuel weight ≤ ${G.ebh38k.zeroFuelMax.toLocaleString("en-US")} lb (38,000 EBH)`, zfw.weight <= G.ebh38k.zeroFuelMax);
+      chk(`Landing fuel ≥ ${G.ebh38k.landingFuelMin.toLocaleString("en-US")} lb (38,000 EBH)`, fLD.weight >= G.ebh38k.landingFuelMin);
     }
     for (const c of [to, zfw, ldg]) {
       chk(`${c.name} CG within limits`, c.cgOk,
@@ -135,7 +135,7 @@
     chk("Payload ≤ allowable load", payW <= allow.limiting, `${Math.round(payW).toLocaleString("en-US")} vs ${Math.round(allow.limiting).toLocaleString("en-US")} lb`);
     const over = comps.filter((c) => !c.ok);
     chk("Compartment loads within flight limits (-9 Fig 4A-14)", !over.length, over.map((c) => `${c.id}: ${Math.round(c.load)} > ${c.flight}`).join(", "));
-    if (outside.length) chk("All cargo on the cargo floor (FS 245–869)", false, outside.map((o) => `${o.label} ${Math.round(o.weight)} lb outside`).join(", "));
+    if (outside.length) chk("All cargo on the cargo floor (compartments C–M)", false, outside.map((o) => `${o.label} ${Math.round(o.weight)} lb outside`).join(", "));
     pchk.forEach((p) => chk(`Pallet position ${p.pos} limit`, p.ok, p.text));
 
     return {

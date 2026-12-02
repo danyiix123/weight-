@@ -1,6 +1,6 @@
 // Offline support. Network first (so a new build shows up as soon as you are online),
 // falling back to the cached copy when offline. VERSION is stamped by tools/build_pages.mjs.
-const VERSION = "1078d3cb154b";
+const VERSION = "341256f5ec30";
 const CACHE = "weight-" + VERSION;
 const FILES = ["./", "index.html", "payload.bin", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 

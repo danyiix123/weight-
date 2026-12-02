@@ -9,12 +9,12 @@ A weight & balance app for the C-130H: page 1 collects the load (aircraft, crew 
 | Item | Source |
 |---|---|
 | CG limits (forward / aft % MAC by gross weight; external-fuel limits) | CSTO XX1C-130H-1, Figure 5-9, digitized from the PDF vectors (`tools/extract_cg_envelope.py`) |
-| Gross weight limits (155,000 / 175,000 overload / 130,000 normal landing; 38,000-EBH limits) | CSTO XX1C-130H-1, Section 5, Figure 5-16 and text |
+| Gross weight limits (design, overload, normal landing; 38,000-EBH limits) | CSTO XX1C-130H-1, Section 5, Figure 5-16 and text |
 | Compartments, stations, flight / ground capacity | CSTO XX1C-130A-9, Figures 2-5 and 4A-14 |
-| Pallet position limits (10,000 / 8,500 / 4,664 ramp), pallet 290 lb | CSTO XX1C-130A-9, chapter 4B |
-| LEMAC 487.4, MAC 164.5; pallet arms; passenger weight / arm; fuel arm 552; crew and equipment defaults; Z21012 basic weight | the unit's `weight.xlsx` (not in the supplied manuals) |
+| Pallet position limits, empty pallet weight | CSTO XX1C-130A-9, chapter 4B |
+| LEMAC and MAC length; pallet arms; passenger weight / arm; fuel arms; crew and equipment defaults; Z21012 basic weight | the unit's `weight.xlsx` (not in the supplied manuals) |
 
-Differences from `weight.xlsx`: the workbook's operating weight (item 9) leaves out items 5 and 6 (steward and emergency equipment); its CG-limit tables are the chart rounded to whole percent, in places on the unsafe side; it converts kg with 2.2 instead of 2.20462. The app follows the manuals.
+Differences from `weight.xlsx`: the workbook's operating weight (item 9) leaves out items 5 and 6 (steward and emergency equipment); its CG-limit tables are the chart rounded to whole percent, in places on the unsafe side; it converts kg with a rounded factor. The app follows the manuals.
 
 ## Data is not in this repository
 
